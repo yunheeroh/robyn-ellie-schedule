@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Robyn & Ellie's Weekly Adventures</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --peach: #FFDAB3; --soft-pink: #FFB5C2; --mint: #B8E8D0;
+    --lavender: #D4B8E8; --sky: #B3D9FF; --sunshine: #FFE8A3;
+    --coral: #FF8A80; --bg: #FFF9F0; --text: #4A3728;
+    --text-light: #7A6558; --card-shadow: 0 6px 24px rgba(74, 55, 40, 0.1);
+    --green: #66BB6A; --green-dark: #4CAF50;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { font-family: 'Quicksand', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
+  body::before, body::after { content: ''; position: fixed; border-radius: 50%; z-index: 0; opacity: 0.25; pointer-events: none; }
+  body::before { width: 250px; height: 250px; background: radial-gradient(circle, var(--soft-pink), transparent 70%); top: -60px; right: -40px; }
+  body::after { width: 300px; height: 300px; background: radial-gradient(circle, var(--mint), transparent 70%); bottom: -80px; left: -80px; }
+
+  .container { max-width: 1100px; margin: 0 auto; padding: 20px 16px 80px; position: relative; z-index: 1; }
+
+  /* ===== HEADER ===== */
+  .header { text-align: center; margin-bottom: 8px; animation: fadeDown 0.5s ease-out; }
+  .header h1 { font-family: 'Baloo 2', cursive; font-size: 2rem; font-weight: 800; line-height: 1.2; }
+  .header h1 .name-robyn { color: #E8707A; }
+  .header h1 .name-ellie { color: #6BA5D7; }
+  .header h1 .amp { color: var(--text-light); font-weight: 600; font-size: 1.6rem; }
+  .header .subtitle { font-size: 0.9rem; color: var(--text-light); font-weight: 500; }
+
+  /* ===== WEEK NAV ===== */
+  .week-nav { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 14px 0 6px; position: sticky; top: 0; z-index: 10; padding: 8px 0; background: var(--bg); }
+  .week-nav-btn { width: 44px; height: 44px; border-radius: 50%; border: 2px solid #E0D5C8; background: white; font-size: 1.2rem; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; color: var(--text); font-weight: 700; flex-shrink: 0; }
+  .week-nav-btn:active { transform: scale(0.92); background: #F0E8E0; }
+  .week-label { background: linear-gradient(135deg, var(--sunshine), var(--peach)); padding: 10px 20px; border-radius: 30px; font-family: 'Baloo 2', cursive; font-size: 0.95rem; font-weight: 700; color: var(--text); text-align: center; cursor: pointer; transition: all 0.2s; position: relative; white-space: nowrap; }
+  .week-label .today-dot { display: none; width: 7px; height: 7px; background: var(--coral); border-radius: 50%; position: absolute; top: 5px; right: 10px; }
+  .week-label.is-current .today-dot { display: block; }
+
+  .seed-info { text-align: center; font-size: 0.7rem; color: #C0B0A0; margin-top: 4px; font-weight: 600; }
+
+  /* ===== CONTROLS ===== */
+  .controls { display: flex; justify-content: center; gap: 8px; margin: 14px 0 20px; flex-wrap: wrap; }
+  .btn { font-family: 'Baloo 2', cursive; font-size: 0.88rem; font-weight: 700; border: none; padding: 10px 16px; border-radius: 40px; cursor: pointer; transition: all 0.2s ease; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .btn:active { transform: scale(0.95); }
+  .btn-shuffle { background: linear-gradient(135deg, var(--coral), #FF6B6B); color: white; box-shadow: 0 3px 12px rgba(255, 107, 107, 0.3); }
+  .btn-shuffle:disabled { opacity: 0.35; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
+  .btn-lock { background: white; color: var(--text); border: 2px solid #E0D5C8; }
+  .btn-lock.locked { background: linear-gradient(135deg, var(--green), var(--green-dark)); color: white; border-color: transparent; box-shadow: 0 3px 12px rgba(76, 175, 80, 0.3); }
+  .btn-customize { background: white; color: var(--text); border: 2px solid #E0D5C8; }
+  .btn-customize.active { background: linear-gradient(135deg, var(--sky), #90C4FF); color: #2A5A8A; border-color: transparent; }
+  .btn-customize:disabled { opacity: 0.35; cursor: not-allowed; }
+  .btn-add { background: white; color: var(--text); border: 2px solid #E0D5C8; }
+  .btn-cal { background: white; color: var(--text); border: 2px solid #E0D5C8; }
+  .btn-print { background: white; color: var(--text); border: 2px solid #E0D5C8; }
+
+  /* ===== BANNERS ===== */
+  .banner { display: none; text-align: center; padding: 10px 16px; border-radius: 14px; margin-bottom: 16px; font-size: 0.85rem; font-weight: 600; animation: fadeDown 0.3s ease-out; }
+  .banner.visible { display: block; }
+  .banner-lock { background: linear-gradient(135deg, #E8F5E9, #C8E6C9); color: #2E7D32; }
+  .banner-shared { background: linear-gradient(135deg, #E3F2FD, #BBDEFB); color: #1565C0; }
+
+  .share-bar { display: none; justify-content: center; gap: 10px; margin-bottom: 16px; }
+  .share-bar.visible { display: flex; }
+  .btn-share { background: linear-gradient(135deg, #4A90D9, #357ABD); color: white; border: none; font-family: 'Baloo 2', cursive; font-size: 0.92rem; font-weight: 700; padding: 12px 24px; border-radius: 40px; cursor: pointer; box-shadow: 0 3px 12px rgba(53, 122, 189, 0.3); transition: all 0.2s; display: flex; align-items: center; gap: 7px; }
+  .btn-share:active { transform: scale(0.95); }
+
+  /* ===== SCHEDULE GRID ===== */
+  .schedule-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+  .day-card { background: white; border-radius: 18px; box-shadow: var(--card-shadow); overflow: hidden; transition: transform 0.3s ease; animation: popIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+  .day-card:nth-child(1) { animation-delay: 0.08s; }
+  .day-card:nth-child(2) { animation-delay: 0.14s; }
+  .day-card:nth-child(3) { animation-delay: 0.20s; }
+  .day-card:nth-child(4) { animation-delay: 0.26s; }
+  .day-card:nth-child(5) { animation-delay: 0.32s; }
+  .day-card.thursday { border: 2.5px solid var(--lavender); }
+
+  .day-header { padding: 12px 14px 8px; text-align: center; }
+  .day-name { font-family: 'Baloo 2', cursive; font-size: 1.15rem; font-weight: 800; }
+  .day-card:nth-child(1) .day-header { background: linear-gradient(135deg, #FFE0E6, #FFD0D8); }
+  .day-card:nth-child(1) .day-name { color: #D4606C; }
+  .day-card:nth-child(2) .day-header { background: linear-gradient(135deg, #FFE8CC, #FFDDB3); }
+  .day-card:nth-child(2) .day-name { color: #C4854A; }
+  .day-card:nth-child(3) .day-header { background: linear-gradient(135deg, #D4F0DC, #C0E8CC); }
+  .day-card:nth-child(3) .day-name { color: #508A62; }
+  .day-card:nth-child(4) .day-header { background: linear-gradient(135deg, #E4D4F4, #D8C4EC); }
+  .day-card:nth-child(4) .day-name { color: #7A58A0; }
+  .day-card:nth-child(5) .day-header { background: linear-gradient(135deg, #CCE4FF, #B8D8FF); }
+  .day-card:nth-child(5) .day-name { color: #4A7DB8; }
+
+  .day-body { padding: 12px 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+  .activity-block { border-radius: 11px; padding: 9px 11px; }
+  .activity-block .time-label { font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; opacity: 0.65; margin-bottom: 2px; }
+  .activity-block .activity-name { font-family: 'Baloo 2', cursive; font-size: 0.9rem; font-weight: 700; line-height: 1.25; }
+  .activity-block .activity-detail { font-size: 0.74rem; color: var(--text-light); margin-top: 1px; font-weight: 500; }
+  .activity-block .emoji { font-size: 1.2rem; margin-bottom: 1px; display: block; }
+
+  .block-morning { background: #FFF8E8; }
+  .block-lunch { background: #F0FAF4; }
+  .block-nap { background: #FDF0F8; }
+  .block-afternoon { background: #F0F0FF; }
+  .block-morning .time-label { color: #B8860B; } .block-morning .activity-name { color: #8B6914; }
+  .block-lunch .time-label { color: #2E8B57; } .block-lunch .activity-name { color: #256B46; }
+  .block-nap .time-label { color: #B05080; } .block-nap .activity-name { color: #904068; }
+  .block-afternoon .time-label { color: #6A5ACD; } .block-afternoon .activity-name { color: #4B3D99; }
+
+  .thursday-badge { display: inline-block; background: var(--lavender); color: #5A3D80; font-size: 0.62rem; font-weight: 700; padding: 2px 8px; border-radius: 8px; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 3px; }
+
+  /* ===== CUSTOMIZE MODE ===== */
+  .customize-panel { display: none; margin-bottom: 24px; }
+  .customize-panel.visible { display: block; animation: fadeDown 0.4s ease-out; }
+
+  .cust-section { margin-bottom: 20px; }
+  .cust-section-header { font-family: 'Baloo 2', cursive; font-size: 1.05rem; font-weight: 700; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+  .cust-hint { font-family: 'Quicksand', sans-serif; font-size: 0.78rem; font-weight: 500; color: var(--text-light); }
+
+  /* Activity pick chips */
+  .pick-pool { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+  .pick-chip {
+    display: flex; align-items: center; gap: 6px;
+    padding: 10px 14px; border-radius: 14px;
+    font-family: 'Baloo 2', cursive; font-size: 0.88rem; font-weight: 700;
+    cursor: pointer; transition: all 0.2s; border: 2.5px solid transparent;
+    user-select: none; -webkit-user-select: none;
+  }
+  .pick-chip:active { transform: scale(0.95); }
+  .pick-chip .chip-emoji { font-size: 1.2rem; }
+
+  .pick-chip.morning { background: #FFF8E8; color: #8B6914; border-color: #F0E0C0; }
+  .pick-chip.morning.selected { border-color: #D4A020; background: #FFF0D0; box-shadow: 0 3px 12px rgba(212, 160, 32, 0.25); transform: scale(1.05); }
+  .pick-chip.morning.used { opacity: 0.3; pointer-events: none; }
+
+  .pick-chip.afternoon { background: #F0F0FF; color: #4B3D99; border-color: #D8D0F0; }
+  .pick-chip.afternoon.selected { border-color: #6A5ACD; background: #E8E0FF; box-shadow: 0 3px 12px rgba(106, 90, 205, 0.25); transform: scale(1.05); }
+  .pick-chip.afternoon.used { opacity: 0.3; pointer-events: none; }
+
+  /* Day assignment slots */
+  .slot-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 12px; }
+  .day-slot {
+    border-radius: 14px; padding: 12px 8px; text-align: center;
+    transition: all 0.2s; 
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    cursor: pointer; user-select: none; -webkit-user-select: none;
+    min-height: 90px;
+  }
+  .day-slot:active { transform: scale(0.96); }
+  .day-slot.empty { border: 2.5px dashed #D8CFC4; background: #FFFDF8; }
+  .day-slot.filled { border: 2.5px solid var(--green); background: #F5FFF7; }
+  .day-slot.fixed { border: 2.5px solid var(--lavender); background: #FAF5FF; cursor: default; }
+  .day-slot .slot-day { font-family: 'Baloo 2', cursive; font-size: 0.85rem; font-weight: 800; margin-bottom: 3px; }
+  .day-slot .slot-pick { font-size: 0.78rem; font-weight: 600; line-height: 1.3; }
+  .day-slot .slot-empty-text { font-size: 0.72rem; color: #C0B0A0; font-weight: 600; }
+  .day-slot .slot-clear { font-size: 0.7rem; color: var(--coral); font-weight: 700; margin-top: 3px; }
+
+  .cust-actions { display: flex; justify-content: center; gap: 10px; margin-top: 12px; }
+
+  /* ===== MODAL ===== */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(74, 55, 40, 0.4); backdrop-filter: blur(4px); z-index: 100; align-items: flex-end; justify-content: center; }
+  .modal-overlay.visible { display: flex; }
+  .modal { background: white; border-radius: 24px 24px 0 0; padding: 24px 20px 32px; width: 100%; max-width: 520px; max-height: 85vh; overflow-y: auto; box-shadow: 0 -10px 40px rgba(74, 55, 40, 0.2); animation: slideUp 0.35s cubic-bezier(0.34, 1.2, 0.64, 1); }
+  .modal h2 { font-family: 'Baloo 2', cursive; font-size: 1.4rem; font-weight: 800; margin-bottom: 4px; }
+  .modal p { font-size: 0.85rem; color: var(--text-light); margin-bottom: 16px; }
+  .modal-section { margin-bottom: 18px; }
+  .modal-section h3 { font-family: 'Baloo 2', cursive; font-size: 1rem; font-weight: 700; margin-bottom: 8px; }
+  .modal-section h3.morning-label { color: #8B6914; }
+  .modal-section h3.afternoon-label { color: #4B3D99; }
+  .activity-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .activity-tag { display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; border-radius: 20px; font-size: 0.82rem; font-weight: 600; background: #FFF8E8; color: #8B6914; border: 1.5px solid #F0E0C0; }
+  .activity-tag.afternoon { background: #F0F0FF; color: #4B3D99; border-color: #D8D0F0; }
+  .activity-tag .remove-tag { cursor: pointer; font-size: 1rem; opacity: 0.5; transition: opacity 0.15s; line-height: 1; padding: 2px; }
+  .add-row { display: flex; gap: 8px; align-items: center; }
+  .add-row input { flex: 1; padding: 10px 14px; border-radius: 12px; border: 2px solid #E0D5C8; font-family: 'Quicksand', sans-serif; font-size: 0.9rem; font-weight: 600; color: var(--text); outline: none; }
+  .add-row input:focus { border-color: var(--coral); }
+  .add-row input::placeholder { color: #C0B0A0; }
+  .add-row select { padding: 10px; border-radius: 12px; border: 2px solid #E0D5C8; font-size: 1.1rem; background: white; }
+  .btn-modal-add { padding: 10px 16px; border-radius: 12px; border: none; background: linear-gradient(135deg, var(--coral), #FF6B6B); color: white; font-family: 'Baloo 2', cursive; font-size: 0.88rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .modal-footer { display: flex; justify-content: flex-end; margin-top: 18px; }
+  .btn-modal-close { padding: 10px 24px; border-radius: 30px; border: 2px solid #E0D5C8; background: white; font-family: 'Baloo 2', cursive; font-size: 0.95rem; font-weight: 700; cursor: pointer; color: var(--text); }
+
+  /* ===== TOAST ===== */
+  .toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(80px); background: #333; color: white; padding: 14px 28px; border-radius: 40px; font-family: 'Baloo 2', cursive; font-size: 0.92rem; font-weight: 700; z-index: 200; opacity: 0; transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); pointer-events: none; box-shadow: 0 6px 24px rgba(0,0,0,0.25); }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .footer { text-align: center; margin-top: 32px; font-size: 0.82rem; color: var(--text-light); }
+  .legend { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+  .legend-item { display: flex; align-items: center; gap: 5px; font-size: 0.75rem; font-weight: 600; }
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+  /* ===== ANIMATIONS ===== */
+  @keyframes fadeDown { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes popIn { from { opacity: 0; transform: scale(0.85) translateY(16px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  @keyframes shuffle { 0% { transform: scale(1) rotate(0); } 30% { transform: scale(0.93) rotate(-1.5deg); } 60% { transform: scale(0.96) rotate(1deg); } 100% { transform: scale(1) rotate(0); } }
+  .day-card.shuffling { animation: shuffle 0.4s ease; }
+
+  /* ===== MOBILE-FIRST RESPONSIVE ===== */
+  @media (max-width: 700px) {
+    .container { padding: 16px 12px 80px; }
+    .header h1 { font-size: 1.75rem; }
+    .header .subtitle { font-size: 0.82rem; }
+
+    .schedule-grid { grid-template-columns: 1fr; gap: 12px; }
+    .day-card { display: grid; grid-template-columns: auto 1fr; }
+    .day-header { padding: 14px 12px; display: flex; align-items: center; justify-content: center; writing-mode: horizontal-tb; min-width: 80px; }
+    .day-body { padding: 10px 12px; gap: 6px; flex-direction: row; flex-wrap: wrap; }
+    .day-body .activity-block { flex: 1; min-width: 45%; }
+    .day-body .activity-block .emoji { font-size: 1rem; }
+    .day-body .activity-block .activity-name { font-size: 0.82rem; }
+    .day-body .activity-block .activity-detail { font-size: 0.7rem; }
+    .day-body .activity-block .time-label { font-size: 0.6rem; }
+
+    .slot-row { grid-template-columns: repeat(3, 1fr); }
+    .pick-chip { padding: 10px 12px; font-size: 0.85rem; }
+    .pick-chip .chip-emoji { font-size: 1.1rem; }
+
+    .controls { gap: 6px; }
+    .btn { padding: 10px 14px; font-size: 0.82rem; }
+
+    .modal { border-radius: 20px 20px 0 0; padding: 20px 16px 28px; max-height: 90vh; }
+  }
+
+  @media (max-width: 400px) {
+    .header h1 { font-size: 1.5rem; }
+    .week-label { font-size: 0.85rem; padding: 8px 14px; }
+    .btn { padding: 9px 12px; font-size: 0.78rem; gap: 4px; }
+    .slot-row { grid-template-columns: repeat(2, 1fr); }
+    .day-body { flex-direction: column; }
+    .day-card { grid-template-columns: 1fr; }
+    .day-header { min-width: unset; }
+  }
+
+  @media (min-width: 701px) {
+    .schedule-grid { grid-template-columns: repeat(5, 1fr); }
+    .slot-row { grid-template-columns: repeat(5, 1fr); }
+  }
+
+  @media print {
+    .controls, .week-nav-btn, .banner, .seed-info, .customize-panel, .share-bar, .toast { display: none !important; }
+    body { background: white; }
+    .day-card { break-inside: avoid; box-shadow: 0 1px 4px rgba(0,0,0,0.1); display: block !important; }
+    .day-body { flex-direction: column !important; }
+    .schedule-grid { grid-template-columns: repeat(5, 1fr) !important; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1><span class="name-robyn">Robyn</span><span class="amp"> & </span><span class="name-ellie">Ellie</span>'s Week</h1>
+    <div class="subtitle">Weekly Adventure Schedule</div>
+  </div>
+
+  <div class="week-nav">
+    <button class="week-nav-btn" onclick="changeWeek(-1)">&larr;</button>
+    <div class="week-label" id="weekLabel" onclick="goToCurrentWeek()">
+      <span class="today-dot"></span><span id="weekText"></span>
+    </div>
+    <button class="week-nav-btn" onclick="changeWeek(1)">&rarr;</button>
+  </div>
+  <div class="seed-info" id="seedInfo"></div>
+
+  <div class="controls">
+    <button class="btn btn-shuffle" id="shuffleBtn" onclick="shuffleSchedule()">🎲 Shuffle</button>
+    <button class="btn btn-lock" id="lockBtn" onclick="toggleLock()">🔓 Lock In</button>
+    <button class="btn btn-customize" id="customizeBtn" onclick="toggleCustomize()">✨ Customize</button>
+    <button class="btn btn-add" onclick="openModal()">➕ Activities</button>
+    <button class="btn btn-cal" onclick="exportCalendar()">📅 Calendar</button>
+    <button class="btn btn-print" onclick="window.print()">🖨️ Print</button>
+  </div>
+
+  <div class="banner banner-lock" id="lockBanner">🔒 Schedule locked — everyone sees this plan!</div>
+  <div class="share-bar" id="shareBar"><button class="btn-share" onclick="copyShareLink()">📋 Copy Link to Share</button></div>
+  <div class="banner banner-shared" id="sharedBanner">📌 Viewing a shared schedule — this is what's locked in!</div>
+
+  <!-- CUSTOMIZE PANEL -->
+  <div class="customize-panel" id="customizePanel">
+    <!-- Morning picks -->
+    <div class="cust-section">
+      <div class="cust-section-header" style="color:#8B6914;">☀️ Pick Mornings <span class="cust-hint">— tap one, then tap a day</span></div>
+      <div class="pick-pool" id="morningPool"></div>
+      <div class="slot-row" id="morningSlots"></div>
+    </div>
+    <!-- Afternoon picks -->
+    <div class="cust-section">
+      <div class="cust-section-header" style="color:#4B3D99;">🌙 Pick Afternoons <span class="cust-hint">— tap one, then tap a day</span></div>
+      <div class="pick-pool" id="afternoonPool"></div>
+      <div class="slot-row" id="afternoonSlots"></div>
+    </div>
+    <div class="cust-actions">
+      <button class="btn btn-shuffle" onclick="regenPool()" style="font-size:0.82rem;padding:9px 14px;">🎲 New Options</button>
+      <button class="btn btn-lock" onclick="applyCustomSchedule()" style="font-size:0.82rem;padding:9px 14px;">✅ Apply & Lock</button>
+    </div>
+  </div>
+
+  <div class="schedule-grid" id="scheduleGrid"></div>
+
+  <div class="footer">
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background:#FFE8A3"></div> Morning</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#B8E8D0"></div> Lunch</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#FDF0F8"></div> Nap</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#D4B8E8"></div> Afternoon</div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <h2>🎒 Manage Activities</h2>
+    <p>Add activities to the rotation. Saved on this device.</p>
+    <div class="modal-section">
+      <h3 class="morning-label">☀️ Morning Outings</h3>
+      <div class="activity-tags" id="morningTags"></div>
+      <div class="add-row">
+        <select id="morningEmoji"><option>🌳</option><option>🏞️</option><option>🎪</option><option>🦋</option><option>🐾</option><option>🎡</option><option>🏖️</option><option>📚</option><option>🎵</option><option>🧸</option><option>⛲</option><option>🌺</option></select>
+        <input type="text" id="morningInput" placeholder="e.g. Children's Fairyland" maxlength="40">
+        <button class="btn-modal-add" onclick="addActivity('morning')">Add</button>
+      </div>
+    </div>
+    <div class="modal-section">
+      <h3 class="afternoon-label">🌙 Afternoon Activities</h3>
+      <div class="activity-tags" id="afternoonTags"></div>
+      <div class="add-row">
+        <select id="afternoonEmoji"><option>🎨</option><option>🧩</option><option>📖</option><option>🎶</option><option>🧸</option><option>🌱</option><option>🍪</option><option>💃</option><option>🏗️</option><option>🎭</option><option>🛝</option><option>🖍️</option></select>
+        <input type="text" id="afternoonInput" placeholder="e.g. Baking together" maxlength="40">
+        <button class="btn-modal-add" onclick="addActivity('afternoon')">Add</button>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn-modal-close" onclick="closeModal()">Done</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ==================== DATA ====================
+var DEFAULT_MORNING = [
+  { name: 'Tilden Park', emoji: '🌲', detail: 'Including rides!', custom: false },
+  { name: 'Kennedy Park', emoji: '🎠', detail: 'Including rides!', custom: false },
+  { name: 'Oakland Zoo', emoji: '🦁', detail: 'Animal adventures', custom: false },
+  { name: 'Montclair Park', emoji: '🌳', detail: 'Park play time', custom: false },
+  { name: 'Temescal Park', emoji: '🦆', detail: 'Lake & playground', custom: false },
+  { name: 'Lawrence Hall of Science', emoji: '🔬', detail: 'Explore & discover', custom: false },
+];
+var DEFAULT_AFTERNOON = [
+  { name: 'Arts & Crafts', emoji: '🎨', detail: 'Creative time', custom: false },
+  { name: 'Nearby Parks', emoji: '🛝', detail: 'Outdoor play', custom: false },
+  { name: 'Pretend Play', emoji: '🎭', detail: 'Imagination station', custom: false },
+];
+var BIG_OUTING_NAMES = ['Oakland Zoo', 'Lawrence Hall of Science'];
+var DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+var DAY_EMOJIS = ['🌸', '🌻', '🌿', '🐸', '🌊'];
+var SLOT_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+var THURSDAY_MORNING = { name: 'Frog Park \u2192 Library Story Time', emoji: '🐸', detail: 'Rockridge Library, 10:30\u201311:00 AM' };
+
+// ==================== STATE ====================
+var currentWeekOffset = 0;
+var currentSeed = 0;
+var customizeMode = false;
+var sharedSchedule = null;
+var isSharedView = false;
+
+// Customize state: separate morning and afternoon
+var mPool = []; // array of morning activity objects
+var aPool = []; // array of afternoon activity objects
+var selectedMorning = -1; // index in mPool
+var selectedAfternoon = -1;
+// Slots: 4 non-Thursday days (Mon=0, Tue=1, Wed=2, Fri=3)
+var morningSlots = [null, null, null, null]; // index into mPool
+var afternoonSlotsFull = [null,null,null,null,null]; // Mon-Fri, index into aPool
+
+// ==================== STORAGE ====================
+function getCustomActivities() {
+  try { return JSON.parse(localStorage.getItem('re_custom_activities') || '{"morning":[],"afternoon":[]}'); }
+  catch(e) { return { morning: [], afternoon: [] }; }
+}
+function saveCustomActivities(d) { localStorage.setItem('re_custom_activities', JSON.stringify(d)); }
+function getAllMorning() { return DEFAULT_MORNING.concat(getCustomActivities().morning); }
+function getAllAfternoon() { return DEFAULT_AFTERNOON.concat(getCustomActivities().afternoon); }
+function getLockKey(w) { return 're_lock_' + w; }
+function getLockData(w) { try { return JSON.parse(localStorage.getItem(getLockKey(w))); } catch(e) { return null; } }
+function setLockData(w, d) { localStorage.setItem(getLockKey(w), JSON.stringify(d)); }
+function clearLockData(w) { localStorage.removeItem(getLockKey(w)); }
+function getCSKey(w) { return 're_cs_' + w; }
+function getCustomSchedule(w) { try { return JSON.parse(localStorage.getItem(getCSKey(w))); } catch(e) { return null; } }
+function setCustomSchedule(w, s) { localStorage.setItem(getCSKey(w), JSON.stringify(s)); }
+
+// ==================== RNG ====================
+function mulberry32(seed) {
+  return function() { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+}
+function hashString(s) { var h = 0; for (var i = 0; i < s.length; i++) { h = ((h << 5) - h) + s.charCodeAt(i); h |= 0; } return h; }
+
+// ==================== WEEK ====================
+function getMondayOfWeek(off) {
+  var n = new Date(); var d = n.getDay(); var diff = d === 0 ? -6 : 1 - d;
+  var m = new Date(n); m.setDate(m.getDate() + diff + (off * 7)); m.setHours(0,0,0,0); return m;
+}
+function getWeekId(off) { var m = getMondayOfWeek(off); return m.getFullYear()+'-'+String(m.getMonth()+1).padStart(2,'0')+'-'+String(m.getDate()).padStart(2,'0'); }
+function getWeekLabel(off) {
+  var m = getMondayOfWeek(off); var f = new Date(m); f.setDate(f.getDate()+4);
+  var o = { month:'short', day:'numeric' };
+  return 'Week of '+m.toLocaleDateString('en-US',o)+' \u2013 '+f.toLocaleDateString('en-US',o);
+}
+
+// ==================== GENERATE ====================
+function generateSchedule(seed, mp, ap) {
+  var rng = mulberry32(seed);
+  var sched = [], picks = [], used = [];
+  for (var j = 0; j < 4; j++) {
+    var avail = mp.filter(function(a) { return used.indexOf(a.name) === -1; });
+    if (!avail.length) avail = mp;
+    var c = avail[Math.floor(rng() * avail.length)];
+    used.push(c.name); picks.push(c);
+  }
+  var hasBig = picks.some(function(p) { return BIG_OUTING_NAMES.indexOf(p.name) !== -1; });
+  if (!hasBig) {
+    var big = mp.filter(function(a) { return BIG_OUTING_NAMES.indexOf(a.name) !== -1; });
+    if (big.length) { var si = Math.floor(rng()*picks.length); picks[si] = big[Math.floor(rng()*big.length)]; }
+  }
+  var pi = 0;
+  for (var i = 0; i < 5; i++) {
+    if (DAYS[i]==='Thursday') {
+      sched.push({day:'Thursday',emoji:DAY_EMOJIS[i],isThursday:true,morning:THURSDAY_MORNING,afternoon:ap[Math.floor(rng()*ap.length)]});
+    } else {
+      sched.push({day:DAYS[i],emoji:DAY_EMOJIS[i],isThursday:false,morning:picks[pi],afternoon:ap[Math.floor(rng()*ap.length)]});
+      pi++;
+    }
+  }
+  return sched;
+}
+
+// ==================== RENDER ====================
+function renderSchedule(sched) {
+  var g = document.getElementById('scheduleGrid'); g.innerHTML = '';
+  sched.forEach(function(s) {
+    var c = document.createElement('div');
+    c.className = 'day-card' + (s.isThursday ? ' thursday' : '');
+    c.innerHTML =
+      '<div class="day-header"><div class="day-name">'+s.emoji+' '+s.day+'</div></div>'+
+      '<div class="day-body">'+
+        '<div class="activity-block block-morning">'+
+          (s.isThursday?'<span class="thursday-badge">Every week</span>':'')+
+          '<span class="emoji">'+s.morning.emoji+'</span>'+
+          '<div class="time-label">Morning</div>'+
+          '<div class="activity-name">'+s.morning.name+'</div>'+
+          '<div class="activity-detail">'+s.morning.detail+'</div>'+
+        '</div>'+
+        '<div class="activity-block block-lunch">'+
+          '<span class="emoji">🍽️</span><div class="time-label">Midday</div>'+
+          '<div class="activity-name">Lunch at Home</div>'+
+        '</div>'+
+        '<div class="activity-block block-nap">'+
+          '<span class="emoji">😴</span><div class="time-label">Early Afternoon</div>'+
+          '<div class="activity-name">Nap Time</div>'+
+        '</div>'+
+        '<div class="activity-block block-afternoon">'+
+          '<span class="emoji">'+s.afternoon.emoji+'</span>'+
+          '<div class="time-label">Afternoon</div>'+
+          '<div class="activity-name">'+s.afternoon.name+'</div>'+
+          '<div class="activity-detail">'+s.afternoon.detail+'</div>'+
+        '</div>'+
+      '</div>';
+    g.appendChild(c);
+  });
+}
+
+function updateUI() {
+  var wid = getWeekId(currentWeekOffset);
+  var ld = getLockData(wid), cs = getCustomSchedule(wid), locked = !!ld;
+  document.getElementById('weekText').textContent = getWeekLabel(currentWeekOffset);
+  document.getElementById('weekLabel').className = 'week-label'+(currentWeekOffset===0?' is-current':'');
+
+  var sched;
+  if (isSharedView && sharedSchedule) { sched = sharedSchedule; }
+  else if (cs && locked) { sched = cs; }
+  else { currentSeed = locked ? ld.seed : hashString(wid+'_robyn_ellie_v1'); sched = generateSchedule(currentSeed, getAllMorning(), getAllAfternoon()); }
+  renderSchedule(sched);
+
+  var lb = document.getElementById('lockBtn'), sb = document.getElementById('shuffleBtn');
+  var cb = document.getElementById('customizeBtn');
+  var lockB = document.getElementById('lockBanner'), shareB = document.getElementById('shareBar');
+  var sharedB = document.getElementById('sharedBanner');
+
+  // Reset
+  lockB.className = 'banner banner-lock';
+  shareB.className = 'share-bar';
+  sharedB.className = 'banner banner-shared';
+  lb.disabled = false; sb.disabled = false; cb.disabled = false;
+
+  if (isSharedView && sharedSchedule) {
+    lockB.className += ' visible'; sharedB.className += ' visible'; shareB.className += ' visible';
+    sb.disabled = cb.disabled = true;
+    lb.className = 'btn btn-lock locked'; lb.innerHTML = '🔒 Locked'; lb.disabled = true;
+  } else if (locked) {
+    lockB.className += ' visible'; shareB.className += ' visible';
+    lb.className = 'btn btn-lock locked'; lb.innerHTML = '🔒 Locked';
+    sb.disabled = cb.disabled = true;
+    if (customizeMode) toggleCustomize();
+  } else {
+    lb.className = 'btn btn-lock'; lb.innerHTML = '🔓 Lock In';
+  }
+  document.getElementById('seedInfo').textContent = isSharedView ? 'Viewing shared schedule' : wid+(locked?' (locked)':'');
+}
+
+// ==================== ACTIONS ====================
+function clearURL() { if (window.history.replaceState) window.history.replaceState({},'',window.location.pathname); }
+function changeWeek(d) { isSharedView=false; sharedSchedule=null; clearURL(); currentWeekOffset+=d; if(customizeMode) toggleCustomize(); updateUI(); }
+function goToCurrentWeek() { isSharedView=false; sharedSchedule=null; clearURL(); currentWeekOffset=0; if(customizeMode) toggleCustomize(); updateUI(); }
+
+function shuffleSchedule() {
+  var wid = getWeekId(currentWeekOffset); if(getLockData(wid)) return;
+  currentSeed = hashString(wid+'_'+Date.now()+'_'+Math.random());
+  var cards = document.querySelectorAll('.day-card');
+  cards.forEach(function(c){c.classList.add('shuffling');setTimeout(function(){c.classList.remove('shuffling');},400);});
+  setTimeout(function(){renderSchedule(generateSchedule(currentSeed,getAllMorning(),getAllAfternoon()));},180);
+}
+
+function toggleLock() {
+  var wid = getWeekId(currentWeekOffset);
+  if(getLockData(wid)){ clearLockData(wid); localStorage.removeItem(getCSKey(wid)); }
+  else { setLockData(wid,{seed:currentSeed,lockedAt:new Date().toISOString()}); }
+  updateUI();
+}
+
+// ==================== CUSTOMIZE ====================
+function toggleCustomize() {
+  customizeMode = !customizeMode;
+  var p = document.getElementById('customizePanel'), b = document.getElementById('customizeBtn');
+  if (customizeMode) {
+    p.classList.add('visible'); b.classList.add('active');
+    generatePools(); resetCustSlots(); renderCust();
+  } else {
+    p.classList.remove('visible'); b.classList.remove('active');
+    selectedMorning = selectedAfternoon = -1;
+  }
+}
+
+function generatePools() {
+  var am = getAllMorning(), ap = getAllAfternoon();
+  var seed = hashString(getWeekId(currentWeekOffset)+'_cust_'+Date.now());
+  var rng = mulberry32(seed);
+  // Generate 8 morning options (more than needed, for variety)
+  mPool = []; var usedM = [];
+  for (var i = 0; i < 8; i++) {
+    var avail = am.filter(function(a){return usedM.indexOf(a.name)===-1;});
+    if (!avail.length) avail = am;
+    var pick = avail[Math.floor(rng()*avail.length)];
+    usedM.push(pick.name); mPool.push({act:pick, used:false});
+  }
+  // Generate 6 afternoon options
+  aPool = [];
+  for (var j = 0; j < 6; j++) {
+    aPool.push({act:ap[Math.floor(rng()*ap.length)], used:false});
+  }
+}
+
+function regenPool() { generatePools(); resetCustSlots(); renderCust(); }
+
+function renderCust() { renderMorningPool(); renderAfternoonPool(); renderMorningSlots(); renderAfternoonSlots(); }
+
+function renderMorningPool() {
+  var el = document.getElementById('morningPool'); el.innerHTML = '';
+  mPool.forEach(function(item, idx) {
+    var chip = document.createElement('div');
+    chip.className = 'pick-chip morning'+(idx===selectedMorning?' selected':'')+(item.used?' used':'');
+    chip.innerHTML = '<span class="chip-emoji">'+item.act.emoji+'</span> '+item.act.name;
+    chip.onclick = function() { if(!item.used){ selectedMorning = selectedMorning===idx?-1:idx; renderMorningPool(); } };
+    el.appendChild(chip);
+  });
+}
+
+function renderAfternoonPool() {
+  var el = document.getElementById('afternoonPool'); el.innerHTML = '';
+  aPool.forEach(function(item, idx) {
+    var chip = document.createElement('div');
+    chip.className = 'pick-chip afternoon'+(idx===selectedAfternoon?' selected':'')+(item.used?' used':'');
+    chip.innerHTML = '<span class="chip-emoji">'+item.act.emoji+'</span> '+item.act.name;
+    chip.onclick = function() { if(!item.used){ selectedAfternoon = selectedAfternoon===idx?-1:idx; renderAfternoonPool(); } };
+    el.appendChild(chip);
+  });
+}
+
+var CUST_SLOT_DAYS = ['Mon','Tue','Wed','Fri'];
+var CUST_SLOT_EMOJIS = ['🌸','🌻','🌿','🌊'];
+
+function renderMorningSlots() {
+  var el = document.getElementById('morningSlots'); el.innerHTML = '';
+  // Mon Tue Wed Thu Fri
+  var ordered = [
+    {idx:0,day:'Mon',emoji:'🌸'},
+    {idx:1,day:'Tue',emoji:'🌻'},
+    {idx:2,day:'Wed',emoji:'🌿'},
+    {type:'fixed',day:'Thu',emoji:'🐸'},
+    {idx:3,day:'Fri',emoji:'🌊'},
+  ];
+  ordered.forEach(function(s) {
+    var d = document.createElement('div');
+    if (s.type==='fixed') {
+      d.className = 'day-slot fixed';
+      d.innerHTML = '<div class="slot-day">🐸 Thu</div><div class="slot-pick" style="color:#7A58A0;font-size:0.72rem;line-height:1.3;">Frog Park →<br><strong style="color:#5A3D80;">📚 Library Story Time</strong><br><span style="font-size:0.65rem;opacity:0.7;">10:30–11:00 AM</span></div>';
+    } else {
+      var assigned = morningSlots[s.idx];
+      if (assigned !== null) {
+        d.className = 'day-slot filled';
+        var a = mPool[assigned].act;
+        d.innerHTML = '<div class="slot-day">'+s.emoji+' '+s.day+'</div><div class="slot-pick" style="color:#8B6914;">'+a.emoji+' '+a.name+'</div><div class="slot-clear">✕</div>';
+        d.querySelector('.slot-clear').onclick = function(e) { e.stopPropagation(); mPool[morningSlots[s.idx]].used=false; morningSlots[s.idx]=null; renderCust(); };
+      } else {
+        d.className = 'day-slot empty';
+        d.innerHTML = '<div class="slot-day">'+s.emoji+' '+s.day+'</div><div class="slot-empty-text">tap to place</div>';
+        d.onclick = function() {
+          if (selectedMorning===-1) return;
+          if (morningSlots[s.idx]!==null) mPool[morningSlots[s.idx]].used=false;
+          morningSlots[s.idx] = selectedMorning;
+          mPool[selectedMorning].used = true;
+          selectedMorning = -1; renderCust();
+        };
+      }
+    }
+    el.appendChild(d);
+  });
+}
+
+function renderAfternoonSlots() {
+  var el = document.getElementById('afternoonSlots'); el.innerHTML = '';
+  var days = [
+    {idx:0,day:'Mon',emoji:'🌸'},{idx:1,day:'Tue',emoji:'🌻'},
+    {idx:2,day:'Wed',emoji:'🌿'},{idx:3,day:'Thu',emoji:'🐸'},
+    {idx:4,day:'Fri',emoji:'🌊'},
+  ];
+  days.forEach(function(s) {
+    var d = document.createElement('div');
+    var assigned = afternoonSlotsFull[s.idx];
+    if (assigned !== null) {
+      d.className = 'day-slot filled';
+      var a = aPool[assigned].act;
+      d.innerHTML = '<div class="slot-day">'+s.emoji+' '+s.day+'</div><div class="slot-pick" style="color:#4B3D99;">'+a.emoji+' '+a.name+'</div><div class="slot-clear">✕</div>';
+      d.querySelector('.slot-clear').onclick = function(e) { e.stopPropagation(); aPool[afternoonSlotsFull[s.idx]].used=false; afternoonSlotsFull[s.idx]=null; renderCust(); };
+    } else {
+      d.className = 'day-slot empty';
+      d.innerHTML = '<div class="slot-day">'+s.emoji+' '+s.day+'</div><div class="slot-empty-text">tap to place</div>';
+      d.onclick = function() {
+        if (selectedAfternoon===-1) return;
+        if (afternoonSlotsFull[s.idx]!==null) aPool[afternoonSlotsFull[s.idx]].used=false;
+        afternoonSlotsFull[s.idx] = selectedAfternoon;
+        aPool[selectedAfternoon].used = true;
+        selectedAfternoon = -1; renderCust();
+      };
+    }
+    el.appendChild(d);
+  });
+}
+
+function resetCustSlots() {
+  morningSlots = [null,null,null,null]; // Mon,Tue,Wed,Fri
+  afternoonSlotsFull = [null,null,null,null,null]; // Mon-Fri
+  selectedMorning = selectedAfternoon = -1;
+}
+
+function applyCustomSchedule() {
+  var mFilled = morningSlots.every(function(s){return s!==null;});
+  var aFilled = afternoonSlotsFull.every(function(s){return s!==null;});
+  if (!mFilled || !aFilled) { showToast('Please fill all day slots first!'); return; }
+
+  var wid = getWeekId(currentWeekOffset);
+  var mMap = [0,1,2,-1,3]; // dayIndex -> morningSlots index (-1 = Thursday)
+  var sched = [];
+  for (var i = 0; i < 5; i++) {
+    var aft = aPool[afternoonSlotsFull[i]].act;
+    if (DAYS[i]==='Thursday') {
+      sched.push({day:'Thursday',emoji:DAY_EMOJIS[i],isThursday:true,morning:THURSDAY_MORNING,afternoon:aft});
+    } else {
+      var mi = mMap[i];
+      sched.push({day:DAYS[i],emoji:DAY_EMOJIS[i],isThursday:false,morning:mPool[morningSlots[mi]].act,afternoon:aft});
+    }
+  }
+  setCustomSchedule(wid, sched);
+  setLockData(wid, {seed:'custom',lockedAt:new Date().toISOString()});
+  customizeMode = false;
+  document.getElementById('customizePanel').classList.remove('visible');
+  document.getElementById('customizeBtn').classList.remove('active');
+  updateUI();
+  showToast('✅ Schedule locked! Copy the link to share');
+}
+
+// ==================== URL SHARING ====================
+function encodeScheduleToURL(sched, wid) {
+  var parts = sched.map(function(d){
+    return [d.morning.name,d.morning.emoji,d.morning.detail,d.afternoon.name,d.afternoon.emoji,d.afternoon.detail,d.isThursday?'1':'0'].join('|');
+  });
+  return btoa(unescape(encodeURIComponent(JSON.stringify({w:wid,d:parts}))));
+}
+function decodeScheduleFromURL(enc) {
+  try {
+    var data = JSON.parse(decodeURIComponent(escape(atob(enc))));
+    return { weekId: data.w, schedule: data.d.map(function(p,i){
+      var f=p.split('|');
+      return {day:DAYS[i],emoji:DAY_EMOJIS[i],isThursday:f[6]==='1',morning:{name:f[0],emoji:f[1],detail:f[2]},afternoon:{name:f[3],emoji:f[4],detail:f[5]}};
+    })};
+  } catch(e){ return null; }
+}
+function copyShareLink() {
+  var wid = getWeekId(currentWeekOffset), sched;
+  var cs = getCustomSchedule(wid), ld = getLockData(wid);
+  if (isSharedView && sharedSchedule) sched = sharedSchedule;
+  else if (cs && ld) sched = cs;
+  else { var seed = ld?ld.seed:currentSeed; sched = generateSchedule(seed,getAllMorning(),getAllAfternoon()); }
+  var url = window.location.origin+window.location.pathname+'?s='+encodeScheduleToURL(sched,wid);
+  if (navigator.clipboard) { navigator.clipboard.writeText(url).then(function(){showToast('📋 Link copied! Send it to the group');}); }
+  else { var ta=document.createElement('textarea');ta.value=url;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);showToast('📋 Link copied!'); }
+}
+function showToast(m) { var t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(function(){t.classList.remove('show');},2500); }
+function checkSharedURL() {
+  var p = new URLSearchParams(window.location.search), e = p.get('s');
+  if (!e) return;
+  var r = decodeScheduleFromURL(e);
+  if (!r) return;
+  sharedSchedule = r.schedule; isSharedView = true;
+  var parts = r.weekId.split('-');
+  var sm = new Date(parseInt(parts[0]),parseInt(parts[1])-1,parseInt(parts[2]));
+  var cm = getMondayOfWeek(0);
+  currentWeekOffset = Math.round((sm-cm)/(1000*60*60*24*7));
+}
+
+// ==================== MODAL ====================
+function openModal(){document.getElementById('modalOverlay').classList.add('visible');renderTags();}
+function closeModal(){document.getElementById('modalOverlay').classList.remove('visible');updateUI();}
+function closeModalOutside(e){if(e.target===document.getElementById('modalOverlay'))closeModal();}
+function renderTags() {
+  var mt=document.getElementById('morningTags'),at=document.getElementById('afternoonTags');mt.innerHTML='';at.innerHTML='';
+  getAllMorning().forEach(function(a){var t=document.createElement('span');t.className='activity-tag'+(a.custom?' custom':'');t.innerHTML=a.emoji+' '+a.name+(a.custom?' <span class="remove-tag" onclick="removeActivity(\'morning\',\''+a.name.replace(/'/g,"\\'")+'\')">&times;</span>':'');mt.appendChild(t);});
+  getAllAfternoon().forEach(function(a){var t=document.createElement('span');t.className='activity-tag afternoon'+(a.custom?' custom':'');t.innerHTML=a.emoji+' '+a.name+(a.custom?' <span class="remove-tag" onclick="removeActivity(\'afternoon\',\''+a.name.replace(/'/g,"\\'")+'\')">&times;</span>':'');at.appendChild(t);});
+}
+function addActivity(type){
+  var name=document.getElementById(type+'Input').value.trim(),emoji=document.getElementById(type+'Emoji').value;
+  if(!name)return; var data=getCustomActivities(),all=type==='morning'?getAllMorning():getAllAfternoon();
+  if(all.some(function(a){return a.name.toLowerCase()===name.toLowerCase();})){document.getElementById(type+'Input').value='';return;}
+  data[type].push({name:name,emoji:emoji,detail:'Custom activity',custom:true});
+  saveCustomActivities(data);document.getElementById(type+'Input').value='';renderTags();
+}
+function removeActivity(type,name){var d=getCustomActivities();d[type]=d[type].filter(function(a){return a.name!==name;});saveCustomActivities(d);renderTags();}
+document.getElementById('morningInput').addEventListener('keydown',function(e){if(e.key==='Enter')addActivity('morning');});
+document.getElementById('afternoonInput').addEventListener('keydown',function(e){if(e.key==='Enter')addActivity('afternoon');});
+
+// ==================== CALENDAR EXPORT ====================
+function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+
+function toICSDate(date, h, m) {
+  // Format: YYYYMMDDTHHMMSS (local time)
+  var d = new Date(date);
+  d.setHours(h, m, 0, 0);
+  return d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + 'T' + pad2(h) + pad2(m) + '00';
+}
+
+function icsEscape(str) {
+  return str.replace(/[\\;,]/g, function(c) { return '\\' + c; }).replace(/\n/g, '\\n');
+}
+
+function generateUID() {
+  return 'RE-' + Date.now() + '-' + Math.random().toString(36).substr(2, 8) + '@robyn-ellie';
+}
+
+function exportCalendar() {
+  var wid = getWeekId(currentWeekOffset);
+  var ld = getLockData(wid), cs = getCustomSchedule(wid);
+  var sched;
+
+  if (isSharedView && sharedSchedule) sched = sharedSchedule;
+  else if (cs && ld) sched = cs;
+  else {
+    var seed = ld ? ld.seed : currentSeed;
+    sched = generateSchedule(seed, getAllMorning(), getAllAfternoon());
+  }
+
+  var monday = getMondayOfWeek(currentWeekOffset);
+  var lines = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//RobynAndEllie//Schedule//EN',
+    'CALSCALE:GREGORIAN',
+    'METHOD:PUBLISH',
+    'X-WR-CALNAME:Robyn & Ellie Schedule',
+  ];
+
+  sched.forEach(function(day, i) {
+    var date = new Date(monday);
+    date.setDate(date.getDate() + i);
+
+    // Morning activity: 9:30 AM - 12:00 PM
+    var mornStart = '09:30';
+    var mornEnd = '12:00';
+    // Special case: Thursday library has specific time
+    if (day.isThursday) {
+      // Frog Park 9:30-10:15
+      lines.push('BEGIN:VEVENT');
+      lines.push('UID:' + generateUID());
+      lines.push('DTSTART:' + toICSDate(date, 9, 30));
+      lines.push('DTEND:' + toICSDate(date, 10, 15));
+      lines.push('SUMMARY:' + icsEscape(day.morning.emoji + ' Frog Park'));
+      lines.push('DESCRIPTION:' + icsEscape('Robyn & Ellie - Frog Park before story time'));
+      lines.push('END:VEVENT');
+      // Library story time 10:30-11:00
+      lines.push('BEGIN:VEVENT');
+      lines.push('UID:' + generateUID());
+      lines.push('DTSTART:' + toICSDate(date, 10, 30));
+      lines.push('DTEND:' + toICSDate(date, 11, 0));
+      lines.push('SUMMARY:' + icsEscape('\uD83D\uDCDA Rockridge Library Story Time'));
+      lines.push('DESCRIPTION:' + icsEscape('Robyn & Ellie - Story time at Rockridge Library'));
+      lines.push('END:VEVENT');
+    } else {
+      lines.push('BEGIN:VEVENT');
+      lines.push('UID:' + generateUID());
+      lines.push('DTSTART:' + toICSDate(date, 9, 30));
+      lines.push('DTEND:' + toICSDate(date, 12, 0));
+      lines.push('SUMMARY:' + icsEscape(day.morning.emoji + ' ' + day.morning.name));
+      lines.push('DESCRIPTION:' + icsEscape('Robyn & Ellie - ' + day.morning.detail));
+      lines.push('END:VEVENT');
+    }
+
+    // Lunch: 12:00 - 12:45
+    lines.push('BEGIN:VEVENT');
+    lines.push('UID:' + generateUID());
+    lines.push('DTSTART:' + toICSDate(date, 12, 0));
+    lines.push('DTEND:' + toICSDate(date, 12, 45));
+    lines.push('SUMMARY:' + icsEscape('\uD83C\uDF7D\uFE0F Lunch at Home'));
+    lines.push('DESCRIPTION:' + icsEscape('Robyn & Ellie - Lunch'));
+    lines.push('END:VEVENT');
+
+    // Nap: 12:45 - 2:30
+    lines.push('BEGIN:VEVENT');
+    lines.push('UID:' + generateUID());
+    lines.push('DTSTART:' + toICSDate(date, 12, 45));
+    lines.push('DTEND:' + toICSDate(date, 14, 30));
+    lines.push('SUMMARY:' + icsEscape('\uD83D\uDE34 Nap Time'));
+    lines.push('DESCRIPTION:' + icsEscape('Robyn & Ellie - Nap time'));
+    lines.push('END:VEVENT');
+
+    // Afternoon: 2:30 - 4:30
+    lines.push('BEGIN:VEVENT');
+    lines.push('UID:' + generateUID());
+    lines.push('DTSTART:' + toICSDate(date, 14, 30));
+    lines.push('DTEND:' + toICSDate(date, 16, 30));
+    lines.push('SUMMARY:' + icsEscape(day.afternoon.emoji + ' ' + day.afternoon.name));
+    lines.push('DESCRIPTION:' + icsEscape('Robyn & Ellie - ' + day.afternoon.detail));
+    lines.push('END:VEVENT');
+  });
+
+  lines.push('END:VCALENDAR');
+
+  var icsContent = lines.join('\r\n');
+  var blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+  var url = URL.createObjectURL(blob);
+
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = 'robyn-ellie-week-' + wid + '.ics';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+
+  showToast('📅 Calendar file downloaded!');
+}
+
+// ==================== INIT ====================
+checkSharedURL();
+updateUI();
+</script>
+</body>
+</html>
